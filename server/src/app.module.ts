@@ -1,29 +1,16 @@
-import { Module } from '@nestjs/common';
-import { AppController } from './app.controller';
-import { AppService } from './app.service';
+imports: [
+  ConfigModule.forRoot({ isGlobal: true }), // <-- this loads .env variables globally
+  TypeOrmModule.forRoot({
+    type: 'mysql',
+    host: process.env.DB_HOST,        // use env variable
+    port: Number(process.env.DB_PORT),
+    username: process.env.DB_USER,
+    password: process.env.DB_PASSWORD,
+    database: process.env.DB_NAME,
+    entities: [__dirname + '/**/*.entity{.ts,.js}'],
+    synchronize: false,
+  }),
+  TasksModule,
+  TypeTasksModule,
+],
 
-// Imports for DB and modules
-import { TypeOrmModule } from '@nestjs/typeorm';
-import { TypeTasksModule } from './type_tasks/type_tasks.module';
-import { TasksModule } from './tasks/tasks.module';
-import { ConfigModule } from '@nestjs/config';
-
-@Module({
-  imports: [
-    TypeOrmModule.forRoot({
-      type: 'mysql',
-      host: 'localhost',
-      port: 3306,
-      username: 'nestjsss', // <-- your new user
-      password: '5)D3tb8BO_0uLZRz', // <-- the password you generated
-      database: 'crud_mysql_dev',
-      entities: [__dirname + '/**/*.entity{.ts,.js}'],
-      synchronize: false, // true only if you want auto schema sync
-    }),
-    TasksModule,
-    TypeTasksModule,
-  ],
-  controllers: [AppController],
-  providers: [AppService],
-})
-export class AppModule {}
